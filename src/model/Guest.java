@@ -1,44 +1,30 @@
+
 package model;
 
 /**
- * A hotel guest. Guests do not use the system directly; the receptionist registers them.
+ * Represents a hotel guest.
  */
-public class Guest extends Person implements Printable {
+public class Guest extends Person {
 
-    private String idNumber;
+    private String nationalId;
 
-    /**
-     * Creates a guest.
-     *
-     * @param id       database id (0 if not saved yet)
-     * @param name     full name
-     * @param phone    phone number
-     * @param idNumber national ID or passport number, must not be empty
-     * @throws IllegalArgumentException if the name or the ID number is empty
-     */
-    public Guest(int id, String name, String phone, String idNumber) {
+    public Guest(int id, String name, String phone,
+                 String nationalId) {
+
         super(id, name, phone);
-        setIdNumber(idNumber);
+        this.nationalId = nationalId;
     }
 
-    public String getIdNumber() {
-        return idNumber;
+    public String getNationalId() {
+        return nationalId;
     }
 
-    public void setIdNumber(String idNumber) {
-        if (idNumber == null || idNumber.trim().isEmpty()) {
-            throw new IllegalArgumentException("ID number cannot be empty.");
-        }
-        this.idNumber = idNumber.trim();
+    public void setNationalId(String nationalId) {
+        this.nationalId = nationalId;
     }
 
     @Override
     public String getRole() {
         return "Guest";
-    }
-
-    @Override
-    public String getDetails() {
-        return "Guest: " + getName() + " | Phone: " + getPhone() + " | ID: " + idNumber;
     }
 }
