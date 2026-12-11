@@ -1,74 +1,58 @@
+
 package model;
 
 /**
- * A hotel room. Its price depends on its {@link RoomType}.
+ * Represents a hotel room.
  */
-public class Room implements Printable {
+public class Room {
 
-    private int id;
     private int roomNumber;
-    private RoomType type;
+    private String roomType;
+    private double pricePerNight;
+    private boolean available;
 
-    /**
-     * Creates a room.
-     *
-     * @param id         database id (0 if not saved yet)
-     * @param roomNumber the number shown on the door, must be positive
-     * @param type       the room type, must not be null
-     * @throws IllegalArgumentException if the number is not positive or the type is null
-     */
-    public Room(int id, int roomNumber, RoomType type) {
-        this.id = id;
-        setRoomNumber(roomNumber);
-        setType(type);
-    }
+    public Room(int roomNumber, String roomType,
+                double pricePerNight) {
 
-    public int getId() {
-        return id;
-    }
-
-    public void setId(int id) {
-        this.id = id;
+        this.roomNumber = roomNumber;
+        this.roomType = roomType;
+        this.pricePerNight = pricePerNight;
+        this.available = true;
     }
 
     public int getRoomNumber() {
         return roomNumber;
     }
 
-    public void setRoomNumber(int roomNumber) {
-        if (roomNumber <= 0) {
-            throw new IllegalArgumentException("Room number must be positive.");
-        }
-        this.roomNumber = roomNumber;
+    public String getRoomType() {
+        return roomType;
     }
 
-    public RoomType getType() {
-        return type;
-    }
-
-    public void setType(RoomType type) {
-        if (type == null) {
-            throw new IllegalArgumentException("Room type is required.");
-        }
-        this.type = type;
-    }
-
-    /**
-     * Returns the price of one night in this room.
-     *
-     * @return price per night
-     */
     public double getPricePerNight() {
-        return type.getPricePerNight();
+        return pricePerNight;
     }
 
-    @Override
-    public String getDetails() {
-        return String.format("Room %d | %s | %.2f per night", roomNumber, type, getPricePerNight());
+    public boolean isAvailable() {
+        return available;
+    }
+
+    public void setRoomType(String roomType) {
+        this.roomType = roomType;
+    }
+
+    public void setPricePerNight(double pricePerNight) {
+        this.pricePerNight = pricePerNight;
+    }
+
+    public void setAvailable(boolean available) {
+        this.available = available;
     }
 
     @Override
     public String toString() {
-        return "Room " + roomNumber + " (" + type + ")";
+        return "Room Number: " + roomNumber
+                + ", Type: " + roomType
+                + ", Price: " + pricePerNight
+                + ", Available: " + available;
     }
 }
