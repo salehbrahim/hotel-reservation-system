@@ -1,233 +1,153 @@
 package service;
 
-import model.Room;
-import model.Guest;
-import model.Reservation;
-import exception.ReservationException;
-import java.time.LocalDate;
-import java.time.format.DateTimeParseException;
+import dao.GuestDAO;
+import dao.RoomDAO;
+import dao.EmployeeDAO;
+import dao.ReservationDAO;
 
-/**
- * Manages hotel rooms, guests and reservations.
- */
+import model.Guest;
+import model.Room;
+import model.Employee;
+import model.Reservation;
+
+import exception.ReservationException;
+
+import java.sql.SQLException;
+import java.security.GeneralSecurityException;
+import java.util.ArrayList;
+
 public class HotelSystem {
 
-	private Room[] rooms;
-	private Guest[] guests;
-	private Reservation[] reservations;
+    private final GuestDAO guestDAO = new GuestDAO();
+    private final RoomDAO roomDAO = new RoomDAO();
+    private final EmployeeDAO employeeDAO = new EmployeeDAO();
+    private final ReservationDAO reservationDAO = new ReservationDAO();
 
-	private int roomCount;
-	private int guestCount;
-	private int reservationCount;
+    // Guest Management
 
-	public HotelSystem() {
-		rooms = new Room[100];
-		guests = new Guest[500];
-		reservations = new Reservation[1000];
+    public boolean addGuest(Guest guest) throws SQLException {
+        return guestDAO.addGuest(guest);
+    }
 
-		roomCount = 0;
-		guestCount = 0;
-		reservationCount = 0;
+    public Guest findGuest(int id) throws SQLException {
+        return guestDAO.findGuest(id);
+    }
 
-	}
+    public ArrayList<Guest> getAllGuests() throws SQLException {
+        return guestDAO.getAllGuests();
+    }
 
-	// اضافة غرفة
+    public boolean updateGuest(Guest guest) throws SQLException {
+        return guestDAO.updateGuest(guest);
+    }
 
-	public void addRoom(Room room) {
-		if (roomCount < rooms.length) {
-			rooms[roomCount] = room;
-			roomCount++;
-		}
-	}
+    public boolean deleteGuest(int id) throws SQLException {
+        return guestDAO.deleteGuest(id);
+    }
 
-	// البحث عن غرفة
+    // Room Management
 
-	public Room findRoom(int roomNumber) {
-		for (int i = 0; i < roomCount; i++) {
-			if (rooms[i].getRoomNumber() == roomNumber) {
-				return rooms[i];
-			}
-		}
-		return null;
+    public boolean addRoom(Room room) throws SQLException {
+        return roomDAO.addRoom(room);
+    }
 
-	}
+    public Room findRoom(int roomNumber) throws SQLException {
+        return roomDAO.findRoom(roomNumber);
+    }
 
-	// اضافه نزيل
+    public ArrayList<Room> getAllRooms() throws SQLException {
+        return roomDAO.getAllRooms();
+    }
 
-	public void addGuest(Guest guest) {
-		if (guestCount < guests.length) {
-			guests[guestCount] = guest;
-			guestCount++;
-		}
-	}
+    public boolean updateRoom(Room room) throws SQLException {
+        return roomDAO.updateRoom(room);
+    }
 
-	// البحث عن نزيل
+    public boolean deleteRoom(int roomNumber) throws SQLException {
+        return roomDAO.deleteRoom(roomNumber);
+    }
 
-	public Guest findGuest(int guestId) {
-		for (int i = 0; i < guestCount; i++) {
-			if (guests[i].getId() == guestId) {
-				return guests[i];
-			}
-		}
-		return null;
-	}
+    // Employee Management
 
-	// انشاء حجز
+    public boolean addEmployee(Employee employee, String password)
+            throws SQLException, GeneralSecurityException {
 
-	public void createReservation(Reservation reservation) throws ReservationException {
+        return employeeDAO.addEmployee(employee, password);
+    }
 
-		if (reservation == null) {
-		    throw new ReservationException("Reservation is null");
-		}
-		
-		if (reservation.getRoom() == null ||
-			    reservation.getGuest() == null) {
+    public Employee findEmployee(int id) throws SQLException {
+        return employeeDAO.findEmployee(id);
+    }
 
-			    throw new ReservationException("Room or guest is missing");
-			}
-		
-		if (reservation.getReservationId() <= 0) {
-		    throw new ReservationException("Invalid reservation ID");
-		}
-		
-		validateDates(reservation.getCheckInDate(), reservation.getCheckOutDate());
+    public ArrayList<Employee> getAllEmployees() throws SQLException {
+        return employeeDAO.getAllEmployees();
+    }
 
-		if (findReservation(reservation.getReservationId()) != null) {
-			throw new ReservationException("Reservation ID already exists");
-		}
-		
-		if (findRoom(reservation.getRoom().getRoomNumber()) == null) {
-		    throw new ReservationException("Room not found");
-		}
-		
-		if (findGuest(reservation.getGuest().getId()) == null) {
-		    throw new ReservationException("Guest not found");
-		}
+    public boolean updateEmployee(Employee employee)
+            throws SQLException {
 
-		if (reservationCount >= reservations.length) {
-			throw new ReservationException("Reservation list is full");
-		}
+        return employeeDAO.updateEmployee(employee);
+    }
 
-		if (!isRoomAvailable(reservation.getRoom().getRoomNumber(), reservation.getCheckInDate(),
-				reservation.getCheckOutDate(), -1)) {
+    public boolean deleteEmployee(int id) throws SQLException {
+        return employeeDAO.deleteEmployee(id);
+    }
 
-			throw new ReservationException("Room is not available");
-		}
+    public Employee login(String username, String password)
+            throws SQLException, GeneralSecurityException {
 
-		reservations[reservationCount] = reservation;
-		reservationCount++;
-	}
+        return employeeDAO.login(username, password);
+    }
 
-	// إلغاء الحجز
+    // Reservation Management
 
-	public void cancelReservation(int reservationId) throws ReservationException {
+    public boolean createReservation(Reservation reservation)
+            throws SQLException, ReservationException {
 
-		Reservation reservation = findReservation(reservationId);
+        return reservationDAO.createReservation(reservation);
+    }
 
-		if (reservation == null) {
-			throw new ReservationException("Reservation not found");
-		}
+    public Reservation findReservation(int id)
+            throws SQLException {
 
-		reservation.cancelReservation();
-	}
+        return reservationDAO.findReservation(id);
+    }
 
-	// البحث عن حجز
+    public ArrayList<Reservation> getAllReservations()
+            throws SQLException {
 
-	public Reservation findReservation(int reservationId) {
+        return reservationDAO.getAllReservations();
+    }
 
-		for (int i = 0; i < reservationCount; i++) {
+    public boolean modifyReservation(
+            int id, String checkIn, String checkOut)
+            throws SQLException, ReservationException {
 
-			if (reservations[i].getReservationId() == reservationId) {
-				return reservations[i];
-			}
-		}
+        return reservationDAO.modifyReservation(
+                id, checkIn, checkOut);
+    }
 
-		return null;
-	}
+    public boolean cancelReservation(int id)
+            throws SQLException {
 
-	// تعديل تاريخ الدخول وتاريخ الخروج للحجز
+        return reservationDAO.cancelReservation(id);
+    }
 
-	public void modifyReservation(int reservationId, String checkInDate, String checkOutDate)
-			throws ReservationException {
+    public boolean isRoomAvailable(
+            int roomNumber, String checkIn, String checkOut)
+            throws SQLException, ReservationException {
 
-		Reservation reservation = findReservation(reservationId);
+        return reservationDAO.isRoomAvailable(
+                roomNumber, checkIn, checkOut);
+    }
 
-		if (reservation == null) {
-			throw new ReservationException("Reservation not found");
-		}
+    public void viewReservations() throws SQLException {
 
-		if (reservation.getStatus().equals("Cancelled")) {
-			throw new ReservationException("Reservation is cancelled");
-		}
+        for (Reservation reservation : getAllReservations()) {
 
-		validateDates(checkInDate, checkOutDate);
+            reservation.printDetails();
 
-		if (!isRoomAvailable(reservation.getRoom().getRoomNumber(), checkInDate, checkOutDate, reservationId)) {
-
-			throw new ReservationException("Room is not available");
-		}
-
-		reservation.setCheckInDate(checkInDate);
-		reservation.setCheckOutDate(checkOutDate);
-	}
-
-	// عرض جميع الحجوزات
-
-	public void viewReservations() {
-
-		for (int i = 0; i < reservationCount; i++) {
-
-			reservations[i].printDetails();
-
-			System.out.println("----------------");
-		}
-	}
-
-	// التاكد من ان الغرفه محجوزه ام لا
-
-	public boolean isRoomAvailable(int roomNumber, String checkInDate, String checkOutDate, int excludedReservationId) {
-
-		LocalDate start = LocalDate.parse(checkInDate);
-		LocalDate end = LocalDate.parse(checkOutDate);
-
-		for (int i = 0; i < reservationCount; i++) {
-
-			Reservation r = reservations[i];
-
-			if (r.getRoom().getRoomNumber() == roomNumber && !r.getStatus().equals("Cancelled")
-					&& r.getReservationId() != excludedReservationId) {
-
-				LocalDate oldStart = LocalDate.parse(r.getCheckInDate());
-				LocalDate oldEnd = LocalDate.parse(r.getCheckOutDate());
-
-				if (start.isBefore(oldEnd) && end.isAfter(oldStart)) {
-					return false;
-				}
-			}
-		}
-
-		return true;
-	}
-	// للتحقق من التواريخ
-
-	private void validateDates(String checkInDate, String checkOutDate) throws ReservationException {
-		
-		if (checkInDate == null || checkOutDate == null) {
-		    throw new ReservationException("Dates are required");
-		}
-		try {
-
-			LocalDate start = LocalDate.parse(checkInDate);
-			LocalDate end = LocalDate.parse(checkOutDate);
-
-			if (!start.isBefore(end)) {
-				throw new ReservationException("Invalid dates");
-			}
-
-		} catch (DateTimeParseException e) {
-
-			throw new ReservationException("Invalid date format. Use YYYY-MM-DD");
-		}
-	}
-
+            System.out.println("--------------------");
+        }
+    }
 }
