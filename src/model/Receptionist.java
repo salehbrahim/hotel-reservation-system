@@ -6,14 +6,13 @@ package model;
  */
 public class Receptionist extends Employee {
 
-    public Receptionist(int id, String name, String phone,
-                        String username, String password) {
+	public Receptionist(int id, String name, String phone, String username, String password) {
 
-        super(id, name, phone, username, password);
-    }
+		super(id, name, phone, username, password);
+	}
 
-    @Override
-    public String getRole() {
-        return "Receptionist";
-    }
+	@Override
+	public String getRole() {
+		return "Receptionist";
+	}
 }
