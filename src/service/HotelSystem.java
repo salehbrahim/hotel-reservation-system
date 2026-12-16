@@ -150,4 +150,9 @@ public class HotelSystem {
             System.out.println("--------------------");
         }
     }
+    public boolean changePassword(int employeeId, String password)
+            throws SQLException, GeneralSecurityException {
+
+        return employeeDAO.changePassword(employeeId, password);
+    }
 }

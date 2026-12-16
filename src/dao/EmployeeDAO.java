@@ -167,4 +167,19 @@ public class EmployeeDAO {
 
         return null;
     }
+    public boolean changePassword(int employeeId, String password)
+            throws SQLException, GeneralSecurityException {
+
+        String sql = "UPDATE Employees SET password_hash = ? "
+                + "WHERE employee_id = ?";
+
+        try (Connection con = DatabaseConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setString(1, PasswordUtil.hashPassword(password));
+            ps.setInt(2, employeeId);
+
+            return ps.executeUpdate() > 0;
+        }
+    }
 }
