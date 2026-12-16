@@ -1,0 +1,8 @@
+module:hotel_reservation_system
+app
+dao
+database
+exception
+model
+service
+ui
